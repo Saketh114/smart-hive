@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Switches — SmartHive</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="../shared.css">
+<style>
+/* ─── Page Hero ──────────────────────────────────── */
+.page-hero{
+  background:var(--grad-dark);
+  padding:72px 28px 60px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.page-hero::before{
+  content:"";position:absolute;inset:0;
+  background:url('../public/wifi-touch.png') center/cover no-repeat;
+  opacity:0.08;
+}
+.page-hero .sh-container{flex-direction:column;gap:0;position:relative;z-index:1;}
+.breadcrumb{
+  display:flex;align-items:center;gap:8px;justify-content:center;
+  font-size:13px;color:rgba(255,255,255,0.6);margin-bottom:20px;
+}
+.breadcrumb a{color:rgba(255,255,255,0.6);text-decoration:none;transition:color 0.2s;}
+.breadcrumb a:hover{color:#fff;}
+.breadcrumb i{font-size:10px;}
+.page-hero h1{
+  font-size:clamp(2rem,4vw,3.2rem);font-weight:800;color:#fff;
+  margin-bottom:14px;letter-spacing:-0.5px;
+}
+.page-hero p{color:rgba(255,255,255,0.78);font-size:1.05rem;max-width:560px;line-height:1.7;}
+
+/* ─── Filter Bar ──────────────────────────────────── */
+.filter-bar{
+  background:#fff;border-bottom:1px solid rgba(31,162,184,0.1);
+  padding:16px 28px;position:sticky;top:64px;z-index:100;
+  box-shadow:0 2px 12px rgba(14,95,110,0.06);
+}
+.filter-inner{
+  max-width:1200px;margin:auto;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;flex-wrap:wrap;
+}
+.filter-tabs{display:flex;gap:8px;flex-wrap:wrap;}
+.filter-tab{
+  padding:7px 18px;border-radius:20px;border:1.5px solid rgba(31,162,184,0.2);
+  background:transparent;color:var(--text);font-size:13px;font-weight:500;
+  cursor:pointer;transition:all 0.2s;font-family:"Poppins",sans-serif;
+}
+.filter-tab:hover{border-color:var(--primary);color:var(--primary);}
+.filter-tab.active{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(31,162,184,0.3);}
+.results-count{font-size:13px;color:#6b8f96;font-weight:500;white-space:nowrap;}
+.results-count span{color:var(--primary);font-weight:700;}
+
+/* ─── Products Grid ──────────────────────────────── */
+.products-sec{padding:56px 28px 90px;}
+.products-sec .sh-container{flex-direction:column;align-items:stretch;}
+.products-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(270px,1fr));
+  gap:28px;
+}
+
+/* ─── Product Card ───────────────────────────────── */
+.prod-card{
+  background:#fff;border:1px solid rgba(31,162,184,0.1);
+  border-radius:20px;overflow:hidden;
+  transition:all 0.35s cubic-bezier(0.175,0.885,0.32,1.1);
+  cursor:pointer;text-decoration:none;color:inherit;
+  display:flex;flex-direction:column;
+  position:relative;
+}
+.prod-card:hover{
+  transform:translateY(-8px);
+  box-shadow:0 20px 50px rgba(14,95,110,0.15);
+  border-color:rgba(31,162,184,0.3);
+}
+.prod-badge{
+  position:absolute;top:14px;left:14px;z-index:2;
+  font-size:11px;font-weight:700;padding:4px 12px;border-radius:12px;
+  letter-spacing:0.4px;text-transform:uppercase;
+}
+.badge-new{background:var(--secondary);color:#fff;}
+.badge-best{background:var(--primary);color:#fff;}
+.badge-sale{background:#f59e0b;color:#fff;}
+
+.prod-img{
+  width:100%;height:220px;background:var(--light-bg);
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;position:relative;
+}
+.prod-img img{width:100%;height:100%;object-fit:cover;transition:transform 0.4s;}
+.prod-card:hover .prod-img img{transform:scale(1.06);}
+.prod-img-placeholder{
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  color:var(--primary);opacity:0.5;
+}
+.prod-img-placeholder i{font-size:48px;}
+.prod-img-placeholder span{font-size:12px;font-weight:500;}
+
+/* Quick view on hover */
+.prod-quick{
+  position:absolute;inset:0;background:rgba(14,95,110,0.65);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity 0.3s;
+}
+.prod-card:hover .prod-quick{opacity:1;}
+.prod-quick span{
+  background:#fff;color:var(--dark);font-size:13px;font-weight:700;
+  padding:10px 24px;border-radius:30px;
+  display:flex;align-items:center;gap:8px;
+}
+
+.prod-body{padding:20px 22px;flex:1;display:flex;flex-direction:column;}
+.prod-cat{font-size:11px;color:var(--primary);font-weight:600;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:6px;}
+.prod-name{font-size:1rem;font-weight:700;color:var(--dark);margin-bottom:8px;line-height:1.35;}
+.prod-desc{font-size:12.5px;color:#6b8f96;line-height:1.6;flex:1;margin-bottom:14px;}
+
+.prod-specs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.spec-tag{
+  font-size:11px;font-weight:500;color:var(--primary);
+  background:rgba(31,162,184,0.08);border:1px solid rgba(31,162,184,0.15);
+  padding:3px 10px;border-radius:8px;
+}
+
+.prod-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-top:14px;border-top:1px solid rgba(31,162,184,0.08);
+}
+.prod-price{font-size:1.2rem;font-weight:800;color:var(--dark);}
+.prod-price-old{font-size:12px;color:#9bb8be;font-weight:400;text-decoration:line-through;margin-left:4px;}
+.prod-btn{
+  display:flex;align-items:center;gap:7px;
+  background:var(--grad);color:#fff;font-size:12px;font-weight:700;
+  padding:9px 18px;border-radius:20px;text-decoration:none;
+  transition:all 0.3s;box-shadow:0 4px 12px rgba(31,162,184,0.3);
+  font-family:"Poppins",sans-serif;border:none;cursor:pointer;
+}
+.prod-btn:hover{transform:scale(1.04);box-shadow:0 6px 18px rgba(31,162,184,0.4);}
+
+/* ─── Animations ──────────────────────────────────── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+.prod-card{animation:fadeUp 0.5s ease both;}
+
+@media(max-width:600px){
+  .products-grid{grid-template-columns:1fr 1fr;}
+  .filter-tab{font-size:12px;padding:6px 14px;}
+}
+@media(max-width:420px){
+  .products-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════ HEADER ════════════ -->
+<header class="sh-header">
+  <div class="sh-container">
+    <a href="../index.html" class="sh-brand">
+      <img src="../public/Smarthive_logo.png" alt="SmartHive">
+      <span>Smart<span class="accent">Hive</span></span>
+    </a>
+    <nav class="sh-nav">
+      <a href="../index.html">Home</a>
+      <div class="nav-dropdown">
+        <a href="#" class="nav-link active">
+          Smart Products <i class="fas fa-chevron-down drop-arrow"></i>
+        </a>
+        <div class="dropdown-menu">
+          <a href="smart-switches.html"><i class="fas fa-toggle-on"></i> Smart Switches</a>
+          <div class="dropdown-divider"></div>
+          <a class="coming-soon"><i class="fas fa-lock"></i> Smart Locks<span class="badge">Soon</span></a>
+        </div>
+      </div>
+      <a href="#">Solutions</a>
+      <a href="#">Projects</a>
+      <a href="#">About</a>
+      <a href="#">Contact</a>
+      <a href="#" class="quote-btn">Get Quote</a>
+    </nav>
+    <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+  </div>
+  <nav class="mobile-nav" id="mobileNav">
+    <a href="../index.html" onclick="closeMenu()">Home</a>
+    <a href="smart-switches.html" onclick="closeMenu()" class="sub-link">↳ Smart Switches</a>
+    <a onclick="closeMenu()" class="sub-link" style="opacity:.45">↳ Smart Locks (Soon)</a>
+    <a href="#" onclick="closeMenu()">Solutions</a>
+    <a href="#" onclick="closeMenu()">Projects</a>
+    <a href="#" onclick="closeMenu()">About</a>
+    <a href="#" onclick="closeMenu()">Contact</a>
+    <a href="#" class="quote-btn" onclick="closeMenu()">Get Quote</a>
+  </nav>
+</header>
+
+<!-- ════════════ PAGE HERO ════════════ -->
+<section class="page-hero">
+  <div class="sh-container">
+    <div class="breadcrumb">
+      <a href="../index.html">Home</a>
+      <i class="fas fa-chevron-right"></i>
+      <a href="#">Smart Products</a>
+      <i class="fas fa-chevron-right"></i>
+      <span style="color:#fff;">Smart Switches</span>
+    </div>
+    <h1>Smart Wi-Fi Switches</h1>
+    <p>Premium glass touch switches with Wi-Fi, remote & voice control. Replace your traditional switches without any rewiring.</p>
+  </div>
+</section>
+
+<!-- ════════════ FILTER BAR ════════════ -->
+<div class="filter-bar">
+  <div class="filter-inner">
+    <div class="filter-tabs">
+      <button class="filter-tab active" data-filter="all">All Switches</button>
+      <button class="filter-tab" data-filter="1gang">1 Gang</button>
+      <button class="filter-tab" data-filter="2gang">2 Gang</button>
+      <button class="filter-tab" data-filter="3gang">3 Gang</button>
+      <button class="filter-tab" data-filter="4gang">4 Gang</button>
+      <button class="filter-tab" data-filter="fan">Fan Control</button>
+    </div>
+    <div class="results-count">Showing <span id="countDisplay">20</span> products</div>
+  </div>
+</div>
+
+<!-- ════════════ PRODUCTS GRID ════════════ -->
+<section class="products-sec">
+  <div class="sh-container">
+    <div class="products-grid" id="productsGrid">
+
+      <!-- Products injected by JS -->
+
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ FOOTER ════════════ -->
+<footer class="sh-footer">
+  <div class="footer-main">
+    <div class="footer-brand">
+      <a href="../index.html" class="sh-brand" style="color:#fff;">
+        <img src="../public/Smarthive_logo.png" alt="SmartHive" style="filter:brightness(0) invert(1);height:44px;">
+        <span>Smart<span class="accent">Hive</span></span>
+      </a>
+      <p>Intelligent home automation solutions designed for modern Indian homes.</p>
+      <div class="footer-social">
+        <a href="#"><i class="fab fa-instagram"></i></a>
+        <a href="#"><i class="fab fa-facebook-f"></i></a>
+        <a href="#"><i class="fab fa-youtube"></i></a>
+        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Products</h4>
+      <a href="smart-switches.html">Smart Switches</a>
+      <a href="#">Smart Locks</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#">About Us</a><a href="#">Projects</a><a href="#">Blog</a>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a href="#">Contact Us</a><a href="#">Installation</a><a href="#">FAQs</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 <span>SmartHive</span>. All rights reserved.</p>
+    <p>Crafted for smarter living.</p>
+  </div>
+</footer>
+
+<script src="../shared.js"></script>
+<script>
+// ─── Product Data ─────────────────────────────────────────
+const products = [
+  {
+    id:'sw-101', name:'1 Gang Wi-Fi Touch Switch', category:'1gang',
+    desc:'Single-gang glass touch panel with Wi-Fi control. Perfect for a single light or appliance.',
+    price:'₹1,299', oldPrice:'₹1,699', specs:['1 Gang','Wi-Fi','Touch','Alexa'],
+    badge:'best', watt:'600W', color:'White',
+  },
+  {
+    id:'sw-102', name:'2 Gang Wi-Fi Touch Switch', category:'2gang',
+    desc:'Control two independent circuits with a sleek dual-touch glass panel.',
+    price:'₹1,799', oldPrice:'₹2,199', specs:['2 Gang','Wi-Fi','Touch','Google Home'],
+    badge:'new', watt:'600W×2', color:'White',
+  },
+  {
+    id:'sw-103', name:'3 Gang Wi-Fi Touch Switch', category:'3gang',
+    desc:'Three zones, one elegant panel. Manage lights, fans, and more from a single switch.',
+    price:'₹2,199', oldPrice:'₹2,699', specs:['3 Gang','Wi-Fi','Touch','Voice'],
+    badge:'', watt:'600W×3', color:'White',
+  },
+  {
+    id:'sw-104', name:'4 Gang Wi-Fi Touch Switch', category:'4gang',
+    desc:'Full room control with four independent touch zones on a premium glass surface.',
+    price:'₹2,699', oldPrice:'₹3,299', specs:['4 Gang','Wi-Fi','Touch','App'],
+    badge:'best', watt:'600W×4', color:'White',
+  },
+  {
+    id:'sw-105', name:'1 Gang Fan Speed Controller', category:'fan',
+    desc:'Smooth, stepless fan speed control with Wi-Fi connectivity and mobile app support.',
+    price:'₹1,499', oldPrice:'₹1,899', specs:['Fan Control','Wi-Fi','4 Speeds','App'],
+    badge:'new', watt:'200W', color:'White',
+  },
+  {
+    id:'sw-106', name:'2 Gang Fan + Light Combo', category:'fan',
+    desc:'Dual-zone control — fan speed regulation and light dimming in one sleek panel.',
+    price:'₹2,099', oldPrice:'₹2,599', specs:['2 Gang','Fan+Light','Wi-Fi','Alexa'],
+    badge:'', watt:'200W+300W', color:'White',
+  },
+  {
+    id:'sw-107', name:'1 Gang Dimmer Switch', category:'1gang',
+    desc:'Smooth brightness control for LED and CFL bulbs with responsive glass touch.',
+    price:'₹1,399', oldPrice:'₹1,799', specs:['1 Gang','Dimmer','Wi-Fi','Touch'],
+    badge:'sale', watt:'300W', color:'White',
+  },
+  {
+    id:'sw-108', name:'2 Gang Dimmer Switch', category:'2gang',
+    desc:'Double dimmer switch for two independently controlled lighting zones.',
+    price:'₹1,999', oldPrice:'₹2,499', specs:['2 Gang','Dimmer','Wi-Fi','App'],
+    badge:'', watt:'300W×2', color:'White',
+  },
+  {
+    id:'sw-109', name:'3 Gang Dimmer Touch Switch', category:'3gang',
+    desc:'Three dimmable zones with precision glass touch and full smart home integration.',
+    price:'₹2,499', oldPrice:'₹2,999', specs:['3 Gang','Dimmer','Wi-Fi','Google Home'],
+    badge:'new', watt:'300W×3', color:'White',
+  },
+  {
+    id:'sw-110', name:'4 Gang Premium Switch', category:'4gang',
+    desc:'Our flagship 4-gang switch with ultra-slim profile and premium gold-accent finish.',
+    price:'₹3,199', oldPrice:'₹3,999', specs:['4 Gang','Premium','Wi-Fi','Alexa'],
+    badge:'best', watt:'600W×4', color:'Gold',
+  },
+  {
+    id:'sw-111', name:'1 Gang USB + Switch Combo', category:'1gang',
+    desc:'One switch gang paired with dual USB charging ports. Smart control meets convenience.',
+    price:'₹1,599', oldPrice:'₹1,999', specs:['1 Gang','2×USB','Wi-Fi','Touch'],
+    badge:'new', watt:'600W', color:'White',
+  },
+  {
+    id:'sw-112', name:'2 Gang Black Edition', category:'2gang',
+    desc:'Matte black tempered glass with teal LED indicators. A bold statement for modern interiors.',
+    price:'₹2,099', oldPrice:'₹2,599', specs:['2 Gang','Wi-Fi','Black','Alexa'],
+    badge:'', watt:'600W×2', color:'Black',
+  },
+  {
+    id:'sw-113', name:'3 Gang Black Edition', category:'3gang',
+    desc:'Premium matte black 3-gang switch with glowing touch indicators and full voice support.',
+    price:'₹2,599', oldPrice:'₹3,199', specs:['3 Gang','Wi-Fi','Black','Voice'],
+    badge:'', watt:'600W×3', color:'Black',
+  },
+  {
+    id:'sw-114', name:'4 Gang Black Edition', category:'4gang',
+    desc:'Complete room automation with striking matte black finish and app scheduling.',
+    price:'₹3,099', oldPrice:'₹3,799', specs:['4 Gang','Wi-Fi','Black','App'],
+    badge:'', watt:'600W×4', color:'Black',
+  },
+  {
+    id:'sw-115', name:'1 Gang Scene Switch', category:'1gang',
+    desc:'One-touch scene activation — set mood lighting, movie mode, or goodnight scenes instantly.',
+    price:'₹1,699', oldPrice:'₹2,199', specs:['1 Gang','Scenes','Wi-Fi','App'],
+    badge:'new', watt:'600W', color:'White',
+  },
+  {
+    id:'sw-116', name:'2 Gang Scene Switch', category:'2gang',
+    desc:'Two scene buttons with full Wi-Fi control and custom automation support.',
+    price:'₹2,199', oldPrice:'₹2,699', specs:['2 Gang','Scenes','Wi-Fi','Alexa'],
+    badge:'', watt:'600W×2', color:'White',
+  },
+  {
+    id:'sw-117', name:'Smart Motion Sensor Switch', category:'1gang',
+    desc:'PIR motion detection with auto on/off and configurable timer delay via app.',
+    price:'₹1,899', oldPrice:'₹2,399', specs:['PIR','Auto','Wi-Fi','App'],
+    badge:'new', watt:'300W', color:'White',
+  },
+  {
+    id:'sw-118', name:'3 Gang + Fan Combo', category:'fan',
+    desc:'Three light switches and one fan speed controller all in a single elegant panel.',
+    price:'₹2,899', oldPrice:'₹3,499', specs:['3+Fan','Wi-Fi','Touch','Alexa'],
+    badge:'best', watt:'600W×3+200W', color:'White',
+  },
+  {
+    id:'sw-119', name:'2 Gang Outdoor Switch', category:'2gang',
+    desc:'IP44 weather-resistant smart switch for outdoor spaces, gardens, and balconies.',
+    price:'₹2,299', oldPrice:'₹2,799', specs:['IP44','Outdoor','Wi-Fi','App'],
+    badge:'', watt:'600W×2', color:'White',
+  },
+  {
+    id:'sw-120', name:'4 Gang Scene + Dimmer Suite', category:'4gang',
+    desc:'Our most advanced panel — 4 dimmable zones, scene presets, and energy monitoring.',
+    price:'₹3,799', oldPrice:'₹4,599', specs:['4 Gang','Dimmer','Scenes','Energy'],
+    badge:'best', watt:'300W×4', color:'White',
+  },
+];
+
+// ─── Badge helpers ──────────────────────────────────
+const badgeMap = {best:'badge-best Best Seller',new:'badge-new New',sale:'badge-sale Sale'};
+const iconColor = {White:'#1FA2B8',Black:'#2d3748',Gold:'#c9a227'};
+
+// ─── Render cards ───────────────────────────────────
+function renderProducts(filtered){
+  const grid = document.getElementById('productsGrid');
+  document.getElementById('countDisplay').textContent = filtered.length;
+  grid.innerHTML = filtered.map((p,i)=>{
+    const badge = p.badge ? `<span class="prod-badge ${badgeMap[p.badge].split(' ')[0]}">${badgeMap[p.badge].split(' ').slice(1).join(' ')}</span>` : '';
+    const specs = p.specs.map(s=>`<span class="spec-tag">${s}</span>`).join('');
+    return `
+    <a class="prod-card reveal" href="switch-detail.html?id=${p.id}" style="animation-delay:${i*0.04}s">
+      ${badge}
+      <div class="prod-img">
+        <div class="prod-img-placeholder">
+          <i class="fas fa-toggle-on" style="color:${iconColor[p.color]||'#1FA2B8'};opacity:0.7;font-size:64px;"></i>
+          <span>${p.color} Edition</span>
+        </div>
+        <div class="prod-quick">
+          <span><i class="fas fa-eye"></i> View Details</span>
+        </div>
+      </div>
+      <div class="prod-body">
+        <div class="prod-cat">Smart Switch · ${p.watt}</div>
+        <div class="prod-name">${p.name}</div>
+        <div class="prod-desc">${p.desc}</div>
+        <div class="prod-specs">${specs}</div>
+        <div class="prod-footer">
+          <div>
+            <span class="prod-price">${p.price}</span>
+            <span class="prod-price-old">${p.oldPrice}</span>
+          </div>
+          <span class="prod-btn"><i class="fas fa-arrow-right"></i> Details</span>
+        </div>
+      </div>
+    </a>`;
+  }).join('');
+
+  // re-trigger scroll reveal
+  document.querySelectorAll('.prod-card.reveal').forEach(el=>{
+    setTimeout(()=>el.classList.add('visible'),50);
+  });
+}
+
+// ─── Filter tabs ────────────────────────────────────
+document.querySelectorAll('.filter-tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    const f = tab.dataset.filter;
+    renderProducts(f==='all' ? products : products.filter(p=>p.category===f));
+  });
+});
+
+// ─── Initial render ─────────────────────────────────
+renderProducts(products);
+</script>
+</body>
+</html>
